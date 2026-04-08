@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuriSuri - Math Puzzle Games</title>
+<meta name="description" content="SuriSuri - 20+ math puzzle games in 10 languages. Train your brain with speed, logic, action, and pattern challenges.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #1A2332;
+  --bg-light: #1F2B3D;
+  --bg-card: #243044;
+  --primary: #FF6B35;
+  --accent: #FFD166;
+  --text: #E8EDF3;
+  --text-muted: #8A9BB5;
+  --text-dim: #5A6E88;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Outfit', sans-serif;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ===== Floating particles ===== */
+.particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.particle {
+  position: absolute;
+  bottom: -60px;
+  animation: floatUp linear infinite;
+  opacity: 0;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  color: var(--accent);
+  will-change: transform, opacity;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--max-opacity, 0.15);
+  }
+  80% {
+    opacity: var(--max-opacity, 0.15);
+  }
+  100% {
+    transform: translateY(calc(-100vh - 100px)) rotate(var(--rot, 180deg));
+    opacity: 0;
+  }
+}
+
+/* Geometric shapes */
+.shape {
+  position: absolute;
+  bottom: -80px;
+  border: 2px solid;
+  animation: floatUp linear infinite;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.shape.circle {
+  border-radius: 50%;
+  border-color: rgba(255, 107, 53, 0.2);
+}
+
+.shape.square {
+  border-color: rgba(255, 209, 102, 0.15);
+}
+
+.shape.triangle {
+  width: 0 !important;
+  height: 0 !important;
+  border: none;
+  border-left: 15px solid transparent;
+  border-right: 15px solid transparent;
+  border-bottom: 26px solid rgba(255, 107, 53, 0.15);
+}
+
+/* ===== Hero ===== */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px 24px 60px;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 700px;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: rgba(255, 107, 53, 0.12);
+  border: 1px solid rgba(255, 107, 53, 0.25);
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 18px;
+  border-radius: 100px;
+  margin-bottom: 28px;
+  letter-spacing: 0.02em;
+}
+
+.hero h1 {
+  font-size: clamp(2.8rem, 7vw, 5rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+
+.hero h1 .highlight {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-hangul {
+  font-size: clamp(1.4rem, 3.5vw, 2rem);
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 24px;
+  opacity: 0.85;
+}
+
+.hero-tagline {
+  font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin-bottom: 40px;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-tagline span {
+  display: block;
+}
+
+.cta-group {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.cta-btn:active {
+  transform: translateY(0);
+}
+
+.cta-btn.primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.cta-btn.secondary {
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cta-btn svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+.scroll-hint svg {
+  width: 28px;
+  height: 28px;
+  color: var(--text-dim);
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+/* ===== Sections common ===== */
+section {
+  padding: 80px 24px;
+}
+
+.section-label {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--primary);
+  margin-bottom: 12px;
+}
+
+.section-title {
+  text-align: center;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+}
+
+.section-subtitle {
+  text-align: center;
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  max-width: 520px;
+  margin: 0 auto 48px;
+  line-height: 1.6;
+}
+
+/* Fade-in animation */
+.fade-in {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== Features ===== */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+.feature-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255, 107, 53, 0.25);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.feature-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 18px;
+}
+
+.feature-icon.speed { background: rgba(255, 107, 53, 0.15); }
+.feature-icon.logic { background: rgba(100, 180, 255, 0.15); }
+.feature-icon.action { background: rgba(130, 255, 140, 0.15); }
+.feature-icon.pattern { background: rgba(255, 209, 102, 0.15); }
+
+.feature-card h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.feature-card p {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+/* ===== Games Preview ===== */
+.games-section {
+  background: var(--bg-light);
+}
+
+.games-scroll {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0 24px 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.games-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.game-card {
+  flex: 0 0 200px;
+  scroll-snap-align: start;
+  border-radius: var(--radius);
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 9 / 16;
+  display: flex;
+  align-items: flex-end;
+  transition: transform 0.3s;
+}
+
+.game-card:hover {
+  transform: scale(1.04);
+}
+
+.game-card-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.game-card-info {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%);
+}
+
+.game-card-info h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.game-card-info span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+/* Game card gradient backgrounds */
+.game-card:nth-child(1) .game-card-bg { background: linear-gradient(135deg, #FF6B35, #FF8F5E); }
+.game-card:nth-child(2) .game-card-bg { background: linear-gradient(135deg, #64B4FF, #3D8BDB); }
+.game-card:nth-child(3) .game-card-bg { background: linear-gradient(135deg, #82FF8C, #4DC456); }
+.game-card:nth-child(4) .game-card-bg { background: linear-gradient(135deg, #FFD166, #E6A800); }
+.game-card:nth-child(5) .game-card-bg { background: linear-gradient(135deg, #C084FC, #9333EA); }
+.game-card:nth-child(6) .game-card-bg { background: linear-gradient(135deg, #FF6B8A, #E63956); }
+
+/* Game icon in center */
+.game-card-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -60%);
+  font-size: 3rem;
+  opacity: 0.5;
+  z-index: 0;
+}
+
+/* ===== Stats ===== */
+.stats-row {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  flex-wrap: wrap;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.stat-item {
+  text-align: center;
+  min-width: 140px;
+}
+
+.stat-number {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2.4rem, 5vw, 3.2rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+/* ===== Footer ===== */
+footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover {
+  color: var(--primary);
+}
+
+.footer-copy {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 600px) {
+  section {
+    padding: 60px 16px;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .game-card {
+    flex: 0 0 160px;
+  }
+
+  .stats-row {
+    gap: 24px;
+  }
+
+  .cta-btn {
+    padding: 12px 22px;
+    font-size: 0.92rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Hero ===== -->
+<section class="hero">
+  <div class="particles" id="particles"></div>
+
+  <div class="hero-content fade-in">
+    <div class="hero-badge">Free Math Puzzle Games</div>
+    <h1><span class="highlight">SuriSuri</span></h1>
+    <div class="hero-hangul">수리수리</div>
+    <div class="hero-tagline">
+      <span>Train your brain with 20+ math puzzles.</span>
+      <span>Entra&icirc;nez votre cerveau &middot; Trainiere dein Gehirn</span>
+      <span>&#45516;&#47484; &#54984;&#47144;&#54616;&#49464;&#50836; &middot; &#33075;&#12434;&#37723;&#12360;&#12424;&#12358;</span>
+    </div>
+    <div class="cta-group">
+      <a href="#" class="cta-btn primary">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        App Store
+      </a>
+      <a href="#" class="cta-btn secondary">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.199l2.807 1.626a1 1 0 0 1 0 1.732l-2.807 1.626L15.206 12l2.492-2.492zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>
+        Google Play
+      </a>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<!-- ===== Features ===== -->
+<section id="features">
+  <div class="fade-in">
+    <p class="section-label">Categories</p>
+    <h2 class="section-title">Four Ways to Challenge Yourself</h2>
+    <p class="section-subtitle">From quick arithmetic drills to deep logic puzzles, there is something for every kind of thinker.</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card fade-in">
+      <div class="feature-icon speed">&#9889;</div>
+      <h3>Speed</h3>
+      <p>Race against the clock with fast-paced arithmetic and number challenges. Sharpen your mental math.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon logic">&#129504;</div>
+      <h3>Logic</h3>
+      <p>Solve structured puzzles that demand deduction, strategy, and careful reasoning to find the answer.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon action">&#127919;</div>
+      <h3>Action</h3>
+      <p>Tap, swipe, and react in real-time math challenges that test reflexes and quick decision-making.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon pattern">&#128300;</div>
+      <h3>Pattern</h3>
+      <p>Discover hidden sequences, visual symmetries, and mathematical relationships in elegant puzzles.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Games Preview ===== -->
+<section class="games-section" id="games">
+  <div class="fade-in">
+    <p class="section-label">Game Library</p>
+    <h2 class="section-title">20+ Games to Explore</h2>
+    <p class="section-subtitle">Swipe through a collection of beautifully crafted math puzzle games.</p>
+  </div>
+
+  <div class="games-scroll fade-in">
+    <div class="game-card">
+      <div class="game-card-bg"></div>
+      <div class="game-card-icon">&#43;</div>
+      <div class="game-card-info">
+        <h4>Speed Sum</h4>
+        <span>Speed</span>
+      </div>
+    </div>
+    <div class="game-card">
+      <div class="game-card-bg"></div>
+      <div class="game-card-icon">&#128273;</div>
+      <div class="game-card-info">
+        <h4>Number Lock</h4>
+        <span>Logic</span>
+      </div>
+    </div>
+    <div class="game-card">
+      <div class="game-card-bg"></div>
+      <div class="game-card-icon">&#8730;</div>
+      <div class="game-card-info">
+        <h4>Root Rush</h4>
+        <span>Action</span>
+      </div>
+    </div>
+    <div class="game-card">
+      <div class="game-card-bg"></div>
+      <div class="game-card-icon">&#960;</div>
+      <div class="game-card-info">
+        <h4>Pi Sequence</h4>
+        <span>Pattern</span>
+      </div>
+    </div>
+    <div class="game-card">
+      <div class="game-card-bg"></div>
+      <div class="game-card-icon">&#247;</div>
+      <div class="game-card-info">
+        <h4>Divide & Conquer</h4>
+        <span>Speed</span>
+      </div>
+    </div>
+    <div class="game-card">
+      <div class="game-card-bg"></div>
+      <div class="game-card-icon">&#8734;</div>
+      <div class="game-card-info">
+        <h4>Infinity Loop</h4>
+        <span>Pattern</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Stats ===== -->
+<section id="stats">
+  <div class="fade-in">
+    <p class="section-label">By the Numbers</p>
+    <h2 class="section-title">Built for Everyone</h2>
+    <p class="section-subtitle">A universal math playground available worldwide and completely free.</p>
+  </div>
+
+  <div class="stats-row fade-in">
+    <div class="stat-item">
+      <div class="stat-number" data-target="20" data-suffix="+">0</div>
+      <div class="stat-label">Puzzle Games</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number" data-target="10" data-suffix="">0</div>
+      <div class="stat-label">Languages</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number" data-target="100" data-suffix="%" data-prefix="">0</div>
+      <div class="stat-label">Free to Play</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="footer-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+    <a href="#">Contact</a>
+  </div>
+  <p class="footer-copy">Made with &#10084;&#65039; by SuriSuri Team &copy; 2026</p>
+</footer>
+
+<script>
+// ===== Floating particles =====
+(function createParticles() {
+  const container = document.getElementById('particles');
+  const symbols = ['0','1','2','3','4','5','6','7','8','9','\u03C0','\u2211','\u221A','\u00F7','\u00D7','+','\u2212','='];
+
+  for (let i = 0; i < 35; i++) {
+    const el = document.createElement('span');
+    el.classList.add('particle');
+    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+    const size = 14 + Math.random() * 22;
+    const left = Math.random() * 100;
+    const duration = 12 + Math.random() * 18;
+    const delay = Math.random() * -30;
+    const maxOpacity = 0.06 + Math.random() * 0.12;
+    const rot = (Math.random() > 0.5 ? 1 : -1) * (90 + Math.random() * 180);
+
+    el.style.cssText = `
+      left: ${left}%;
+      font-size: ${size}px;
+      animation-duration: ${duration}s;
+      animation-delay: ${delay}s;
+      --max-opacity: ${maxOpacity};
+      --rot: ${rot}deg;
+    `;
+    container.appendChild(el);
+  }
+
+  // Geometric shapes
+  const shapes = ['circle', 'square', 'triangle'];
+  for (let i = 0; i < 10; i++) {
+    const el = document.createElement('span');
+    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+    el.classList.add('shape', shape);
+
+    const size = 16 + Math.random() * 30;
+    const left = Math.random() * 100;
+    const duration = 18 + Math.random() * 20;
+    const delay = Math.random() * -30;
+    const maxOpacity = 0.08 + Math.random() * 0.08;
+    const rot = (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 360);
+
+    el.style.cssText = `
+      left: ${left}%;
+      width: ${size}px;
+      height: ${size}px;
+      animation-duration: ${duration}s;
+      animation-delay: ${delay}s;
+      --max-opacity: ${maxOpacity};
+      --rot: ${rot}deg;
+    `;
+    container.appendChild(el);
+  }
+})();
+
+// ===== IntersectionObserver fade-in =====
+const fadeEls = document.querySelectorAll('.fade-in');
+const fadeObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      fadeObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+fadeEls.forEach(function(el) {
+  fadeObserver.observe(el);
+});
+
+// ===== Stats counter animation =====
+let statsCounted = false;
+const statsSection = document.getElementById('stats');
+
+function animateCounters() {
+  if (statsCounted) return;
+  statsCounted = true;
+
+  document.querySelectorAll('.stat-number').forEach(function(el) {
+    const target = parseInt(el.getAttribute('data-target'), 10);
+    const suffix = el.getAttribute('data-suffix') || '';
+    const prefix = el.getAttribute('data-prefix') || '';
+    const duration = 1600;
+    const start = performance.now();
+
+    function tick(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      // ease-out quad
+      const eased = 1 - (1 - progress) * (1 - progress);
+      const current = Math.round(eased * target);
+      el.textContent = prefix + current + suffix;
+      if (progress < 1) {
+        requestAnimationFrame(tick);
+      }
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+const statsObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      animateCounters();
+      statsObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+statsObserver.observe(statsSection);
+
+// ===== Subtle parallax on hero text =====
+(function() {
+  var heroContent = document.querySelector('.hero-content');
+  var ticking = false;
+
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      requestAnimationFrame(function() {
+        var scrollY = window.scrollY;
+        if (scrollY < window.innerHeight) {
+          heroContent.style.transform = 'translateY(' + (scrollY * 0.25) + 'px)';
+          heroContent.style.opacity = 1 - (scrollY / window.innerHeight) * 0.6;
+        }
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+})();
+</script>
+
+</body>
+</html>
